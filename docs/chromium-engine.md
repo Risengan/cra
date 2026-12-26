@@ -816,3 +816,14 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
     (squig.link) kept #2070's hold on, and a fade doesn't start before its first frame is shown. Content drawn at
     opacity 0 while its opacity is animating now ends the hold; content that stays see-through still waits. Scenario
     `page-fades-in-at-once`.
+- 26 Dec 2026: **engine-159.0.8154.113-31**: extensions see the tabs in the sidebar's order (#2862). `bridge.mm` only, no
+  patch.
+  - The engine holds every page of a profile in one hidden window and put each at the end of its tab strip as it loaded,
+    so an extension that goes to the next tab by `tab.index` (Vimium C's J and K) jumped about.
+  - `+[CraEngineRuntime orderPages:]` puts the pages in the order the app gives, with as few moves as it takes, as
+    extensions hear of each (`chrome.tabs.onMoved`). A tab group or a split moves as one, then the tabs in a group among
+    themselves; tabs an extension pinned stay first and pages the app didn't name go last.
+  - The app sends the order (`ExtensionTabOrder` in CraCore, `ExtensionTabs`) when the sidebar's changes, a page is made
+    or another tab is picked. A tab an extension opened in the background keeps its index until then (#2678). A profile's
+    spaces follow one another in the one window: the tab after a space's last is the next space's first. Scenario
+    `extension-tab-sidebar-order`.

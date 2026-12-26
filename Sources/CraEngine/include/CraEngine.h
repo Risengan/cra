@@ -749,6 +749,13 @@ CRA_EXPORT @interface CraEngineRuntime : NSObject
                                            color:(nullable NSNumber *)color
                                      addingPages:(NSArray<CraBrowser *> *)adding
                                    removingPages:(NSArray<CraBrowser *> *)removing;
+/// Puts the pages in this order in the tab strips of the hidden Browsers that hold them, so extensions see the tabs as
+/// the sidebar has them (chrome.tabs.query, tab.index; GitHub #2862). Only the pages out of place move, each heard by
+/// extensions as chrome.tabs.onMoved. A tab group an extension made and a split stay whole, at the place of their first
+/// page, and tabs an extension pinned stay first, as Chrome keeps them. Pages not in the list go last, in the order they
+/// have. Does nothing once quitting starts. On the main thread, in a task of its own, as editTabGroup. Not in an engine
+/// built before it: ask respondsToSelector: first.
++ (void)orderPages:(NSArray<CraBrowser *> *)pages;
 /// Where a new page's (or DevTools') Chromium window is first shown, in screen coordinates, given
 /// its size; an empty rect leaves it where Chromium made it, the top left corner of the primary
 /// display (GitHub #354). Asked on the main thread, before the window shows.

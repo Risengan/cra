@@ -587,6 +587,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
                     opened = (self.store.createTab(url: url, select: true, window: c.windowID).id, c.windowID, true)
                 }
                 guard let opened, let controller = self.mainWindows.first(where: { $0.windowID == opened.window }) else { return nil }
+                if background { ExtensionTabs.shared.openedInBackground(opened.tab) }
                 let host = controller.browsers.makePopupHost(for: opened.tab, opener: opener)
                 if !background && opened.forward {
                     controller.browsers.show(opened.tab, focus: true)
@@ -604,6 +605,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
         EngineTabGroups.shared.install(store: store, tabID: { [weak self] page in
             self?.mainWindows.lazy.compactMap { $0.browsers.tabID(of: page) }.first
         }, page: { [weak self] in self?.runtime(for: $0)?.browser })
+        ExtensionTabs.shared.install(store: store, windows: { [weak self] in self?.mainWindows ?? [] })
         CraEngineRuntime.setRelaunchHandler { [weak self] urls in
             Task { @MainActor in
                 guard let self, !self.isHeadless else { return }

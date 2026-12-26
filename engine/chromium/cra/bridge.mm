@@ -44,6 +44,8 @@
 #include <algorithm>
 #include <cstring>
 #include <map>
+#include <numeric>
+#include <optional>
 #include <set>
 #include <string>
 #include <string_view>
@@ -1446,6 +1448,28 @@ class PageHost : public TabStripModelObserver {
     return PagesIn(group);
   }
 
+  // Puts the tabs in the order of `ranks` (+orderPages:), with as few moves as it takes, as extensions hear of each. A
+  // group or a split moves as one, to its first page's place; then the tabs inside each group.
+  void OrderPages(const std::map<CraBrowser*, int>& ranks) {
+    TabStripModel* model = browser_->GetTabStripModel();
+    TabGroupModel* groups = model->group_model();
+    std::vector<tab_groups::TabGroupId> group_ids;
+    if (groups) {
+      group_ids = groups->ListTabGroups();
+    }
+    for (const tab_groups::TabGroupId& group : group_ids) {
+      // Chrome's focus mode holds its group in place, and CHECKs that nothing moves it.
+      if (model->IsEphemeralTabGroup(group)) {
+        return;
+      }
+    }
+    ArrangeTabs(ranks, 0, model->count(), std::nullopt);
+    for (const tab_groups::TabGroupId& group : group_ids) {
+      const gfx::Range tabs = groups->GetTabGroup(group)->ListTabs();
+      ArrangeTabs(ranks, static_cast<int>(tabs.start()), static_cast<int>(tabs.end()), group);
+    }
+  }
+
   void OnTabStripModelDestroyed(TabStripModel* model) override;
 
   // A page that was in the window before it became a host: a Cra tab, as an extension's tabs.create page is.
@@ -1480,6 +1504,102 @@ class PageHost : public TabStripModelObserver {
       }
     }
     return indices;
+  }
+
+  // What moves as one in ArrangeTabs: a tab, a split or a group, and where it goes.
+  struct TabUnit {
+    // Tabs an extension pinned are first in a tab strip, then the blank page, then the ranked, then the others.
+    int section;
+    int rank;
+    int length;
+    std::optional<tab_groups::TabGroupId> group;
+    std::optional<split_tabs::SplitTabId> split;
+  };
+
+  // The tabs from `start` up to `end` in order: the whole tab strip's, or with `inside` that group's own.
+  void ArrangeTabs(const std::map<CraBrowser*, int>& ranks,
+                   int start,
+                   int end,
+                   std::optional<tab_groups::TabGroupId> inside) {
+    TabStripModel* model = browser_->GetTabStripModel();
+    std::vector<TabUnit> units;
+    for (int i = start; i < end; ++i) {
+      content::WebContents* page = model->GetWebContentsAt(i);
+      std::optional<tab_groups::TabGroupId> group = inside ? std::nullopt : model->GetTabGroupForTab(i);
+      std::optional<split_tabs::SplitTabId> split = group ? std::nullopt : model->GetTabAtIndex(i)->GetSplit();
+      auto found = ranks.find(BrowserFor(page));
+      const bool ranked = found != ranks.end();
+      const int section = model->IsTabPinned(i) ? 0 : page == placeholder_.get() ? 1 : ranked ? 2 : 3;
+      const int rank = ranked ? found->second : 0;
+      if (!units.empty() && (group || split) && units.back().group == group && units.back().split == split) {
+        TabUnit& unit = units.back();
+        ++unit.length;
+        if (std::pair(section, rank) < std::pair(unit.section, unit.rank)) {
+          unit.section = section;
+          unit.rank = rank;
+        }
+        continue;
+      }
+      units.push_back({section, rank, 1, group, split});
+    }
+
+    // `order`: the units, by where they are now, as they should come.
+    std::vector<size_t> order(units.size());
+    std::iota(order.begin(), order.end(), size_t{0});
+    std::ranges::stable_sort(order, {}, [&units](size_t unit) {
+      return std::pair(units[unit].section, units[unit].rank);
+    });
+    if (std::ranges::is_sorted(order)) {
+      return;
+    }
+    // The longest run of units already in order among themselves stays; each other one moves once.
+    std::vector<size_t> tails;  // places in `order`, the last of the best run of each length
+    std::vector<std::optional<size_t>> before(order.size());
+    for (size_t i = 0; i < order.size(); ++i) {
+      auto tail = std::ranges::lower_bound(tails, order[i], {}, [&order](size_t place) { return order[place]; });
+      if (tail != tails.begin()) {
+        before[i] = *std::prev(tail);
+      }
+      if (tail == tails.end()) {
+        tails.push_back(i);
+      } else {
+        *tail = i;
+      }
+    }
+    std::set<size_t> staying;
+    for (std::optional<size_t> i = tails.back(); i; i = before[*i]) {
+      staying.insert(order[*i]);
+    }
+
+    // `now`: the units as they are, through the moves. A moved unit goes right after the one it follows, so it always
+    // lands between two units, never inside a group or a split.
+    std::vector<size_t> now(units.size());
+    std::iota(now.begin(), now.end(), size_t{0});
+    for (size_t i = 0; i < order.size(); ++i) {
+      const size_t moving = order[i];
+      if (staying.contains(moving)) {
+        continue;
+      }
+      auto place = std::ranges::find(now, moving);
+      const int from = std::accumulate(now.begin(), place, start,
+                                       [&units](int sum, size_t unit) { return sum + units[unit].length; });
+      now.erase(place);
+      auto target = i == 0 ? now.begin() : std::next(std::ranges::find(now, order[i - 1]));
+      const int to = std::accumulate(now.begin(), target, start,
+                                     [&units](int sum, size_t unit) { return sum + units[unit].length; });
+      now.insert(target, moving);
+      if (from == to) {
+        continue;
+      }
+      const TabUnit& unit = units[moving];
+      if (unit.group) {
+        model->MoveGroupTo(*unit.group, to);
+      } else if (unit.split) {
+        model->MoveSplitTo(*unit.split, to, model->IsTabPinned(from), inside);
+      } else {
+        model->MoveWebContentsAt(from, to, /*select_after_move=*/false, inside);
+      }
+    }
   }
 
   void QueueGroup(const tab_groups::TabGroupId& group) {
@@ -6243,6 +6363,20 @@ class HeldTaskRunner : public base::TaskRunner {
     }
   }
   return nil;
+}
++ (void)orderPages:(NSArray<CraBrowser*>*)pages {
+  if (g_quitting) {
+    return;
+  }
+  std::map<CraBrowser*, int> ranks;
+  for (CraBrowser* page in pages) {
+    ranks.emplace(page, static_cast<int>(ranks.size()));
+  }
+  for (PageHost* host : AllHosts()) {
+    if (host->browser() && !IsClosing(host->browser())) {
+      host->OrderPages(ranks);
+    }
+  }
 }
 + (void)setPageWindowStartHandler:(NSRect (^)(NSSize))handler {
   g_page_window_start = [handler copy];
