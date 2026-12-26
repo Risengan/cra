@@ -827,3 +827,9 @@ on 17 Dec 2026 (#1793); the history below names them as they were.
     or another tab is picked. A tab an extension opened in the background keeps its index until then (#2678). A profile's
     spaces follow one another in the one window: the tab after a space's last is the next space's first. Scenario
     `extension-tab-sidebar-order`.
+- 26 Dec 2026: **engine-159.0.8154.113-32**: Cra's one-colour mark in the header of Chrome's own pages (#2865), new
+  `cra-page-logo.patch`.
+  - Settings, history, downloads, bookmarks and extensions share one header (cr_toolbar, and cr_drawer in a narrow
+    window). In Dark it was Chrome's white logo, a file of its own that -7's rebrand left (`chrome_logo_dark.svg`); in
+    Light it was Cra's icon in full colour. Now it's Cra's mark, white in Dark and black in Light, as Arc's header has
+    a white and a dark logo. chrome://theme/current-channel-logo stays Cra's icon. Scenario `chromium-page-logo`.
