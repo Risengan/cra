@@ -35,10 +35,14 @@ enum SettingsMetrics {
     static let paneInset: CGFloat = 64
     static let paneTop: CGFloat = 20
     static let paneBottom: CGFloat = 20
-    static let cardCorner: CGFloat = Design.Radius.settingsCard
+    /// Radius of a grouped SwiftUI Form section on macOS 27.2.
+    static let cardCorner: CGFloat = 12
     static let cardRowInset: CGFloat = 10
     static let cardRowHeight: CGFloat = 36
     static let controlHeight: CGFloat = 24
+    /// Keep a banner's button equally inset above, below and on its trailing side.
+    static let bannerInset = (cardRowHeight - controlHeight) / 2
+    static let bannerCorner: CGFloat = 10
 }
 
 /// What a row in the list of pages holds: the page's name and the chevron.
@@ -89,7 +93,7 @@ enum SettingsPalette {
     /// The hairline under the tabs.
     static let tabLine = dynamic(dark: white(0.08), light: black(0.08))
     static let card = dynamic(dark: white(0.05), light: white(0.6))
-    /// Card border and the hairlines between rows.
+    /// Hairlines between rows.
     static let hairline = dynamic(dark: white(0.1), light: black(0.1))
     static let selectedTab = dynamic(dark: white(0.1), light: p3(255, 255, 255))
     static let selectedTabBorder = dynamic(dark: white(0.12), light: p3(255, 255, 255))
@@ -173,12 +177,10 @@ struct SettingsMenu<Value: Hashable & Sendable>: View, Equatable {
 }
 
 private extension View {
-    /// Arc's card: a 1 pt hairline round a slightly lighter fill, 5.5 pt corners.
+    /// Slightly lighter fill behind grouped settings.
     func settingsCardLook() -> some View {
         frame(maxWidth: .infinity)
             .background(RoundedRectangle(cornerRadius: SettingsMetrics.cardCorner, style: .continuous).fill(Color(nsColor: SettingsPalette.card)))
-            .overlay(RoundedRectangle(cornerRadius: SettingsMetrics.cardCorner, style: .continuous)
-                .strokeBorder(Color.settingsHairline, lineWidth: 1))
     }
 }
 

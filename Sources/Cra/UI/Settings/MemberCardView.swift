@@ -85,14 +85,14 @@ private struct DefaultBrowserBanner: View {
             Button(action: action) {
                 Label(prompting ? L10n.tr("Confirm in the Dialog…") : L10n.tr("Make Cra your default"), systemImage: "heart.fill")
                     .font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                    .padding(.horizontal, 10).frame(height: 24)
+                    .padding(.horizontal, 10).frame(height: SettingsMetrics.controlHeight)
                     .background(RoundedRectangle(cornerRadius: 5.5, style: .continuous).fill(Color.settingsAccent))
             }
             .buttonStyle(.plain)
             .disabled(prompting)
         }
-        .padding(.leading, 16).padding(.trailing, 6).frame(height: 36)
-        .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.primary.opacity(0.12)))
+        .padding(.leading, 16).padding(.trailing, SettingsMetrics.bannerInset).frame(height: SettingsMetrics.cardRowHeight)
+        .background(RoundedRectangle(cornerRadius: SettingsMetrics.bannerCorner, style: .continuous).fill(Color.primary.opacity(0.12)))
     }
 }
 

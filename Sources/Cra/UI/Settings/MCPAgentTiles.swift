@@ -5,11 +5,12 @@ import SwiftUI
 /// screens of apps that work inside agents, and turns Allow local agents to control Cra on. The six
 /// agents most people use are tiles; the rest are in Other, and Copy MCP Configuration covers anything else.
 struct MCPAgentTiles: View {
+    private static let gap: CGFloat = 10
     private let installer = MCPAgentInstaller.shared
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 10) {
+        VStack(alignment: .leading, spacing: Self.gap) {
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: Self.gap), count: 3), spacing: Self.gap) {
                 ForEach(MCPAgentSetup.agents.filter(\.popular)) { MCPAgentCard(agent: $0, installer: installer) }
             }
             HStack(spacing: 8) {
@@ -39,8 +40,7 @@ struct MCPAgentTiles: View {
                     .textSelection(.enabled)
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 9)
+        .padding(Self.gap)
         .onAppear { installer.refresh() }
     }
 }
@@ -104,8 +104,6 @@ private struct MCPAgentCard: View {
             }
             .frame(maxWidth: .infinity, minHeight: 112)
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.primary.opacity(hovering && installed ? 0.08 : 0.04)))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(state == .current ? Color.green.opacity(0.7) : Color.primary.opacity(0.1), lineWidth: state == .current ? 1.5 : 1))
             .overlay(alignment: .topTrailing) {
                 if state == .current {
                     Image(systemName: "checkmark.circle.fill").font(.system(size: 15)).foregroundStyle(.white, .green).padding(7)

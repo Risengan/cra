@@ -98,13 +98,13 @@ struct ShortcutsPane: View {
             Button { actions.essentialShortcuts() } label: {
                 Label(L10n.tr("Learn the Essential Shortcuts"), systemImage: "command.circle.fill")
                     .font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                    .padding(.horizontal, 10).frame(height: 24)
+                    .padding(.horizontal, 10).frame(height: SettingsMetrics.controlHeight)
                     .background(RoundedRectangle(cornerRadius: 5.5, style: .continuous).fill(Color.settingsAccent))
             }
             .buttonStyle(.plain)
         }
-        .padding(.horizontal, 12).frame(height: 36)
-        .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Color.primary.opacity(0.14)))
+        .padding(.leading, 12).padding(.trailing, SettingsMetrics.bannerInset).frame(height: SettingsMetrics.cardRowHeight)
+        .background(RoundedRectangle(cornerRadius: SettingsMetrics.bannerCorner, style: .continuous).fill(Color.primary.opacity(0.14)))
         .frame(maxWidth: .infinity)
     }
 
@@ -168,7 +168,6 @@ struct ShortcutsPane: View {
         .frame(maxHeight: .infinity)
         .background(RoundedRectangle(cornerRadius: SettingsMetrics.cardCorner, style: .continuous).fill(Color(nsColor: SettingsPalette.card)))
         .clipShape(RoundedRectangle(cornerRadius: SettingsMetrics.cardCorner, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: SettingsMetrics.cardCorner, style: .continuous).strokeBorder(Color.settingsHairline, lineWidth: 1))
     }
 
     @ViewBuilder private var commandRows: some View {
