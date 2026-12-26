@@ -18,7 +18,7 @@ struct ShortcutsPane: View {
     @State private var faceStart: Date?
     @Environment(\.colorScheme) private var colorScheme
 
-    private static let listWidth: CGFloat = 340
+    private static let listWidth: CGFloat = 396
     private static let rowHeight: CGFloat = 48
 
     var body: some View {
@@ -31,7 +31,7 @@ struct ShortcutsPane: View {
             }
             .frame(maxHeight: .infinity)
         }
-        .padding(.horizontal, SettingsMetrics.paneInset)
+        .padding(.horizontal, 12)
         .padding(.top, SettingsMetrics.paneTop)
         .padding(.bottom, SettingsMetrics.paneBottom)
         // Arc's width, in the middle of the window, which is wider for the tabs with a list of pages (#2156).
@@ -225,7 +225,9 @@ struct ShortcutsPane: View {
         let tint = a.id == selectedID ? ShortcutChipStyle.rowTint(conflict: conflict != nil) : 0
         return Button { choose(a.id) } label: { HStack(spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(tab?.title ?? L10n.lookup(a.name)).font(.system(size: Design.TypeSize.body)).lineLimit(1)
+                Text(tab?.title ?? L10n.lookup(a.name))
+                    .font(.system(size: Design.TypeSize.body)).lineLimit(tab == nil ? 2 : 1)
+                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                 if let tab, !tab.subtitle.isEmpty {
                     Text(tab.subtitle).font(.system(size: Design.TypeSize.caption)).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -239,7 +241,7 @@ struct ShortcutsPane: View {
             Color.clear.frame(width: 64, height: 24)
         }
         .padding(.horizontal, 24)
-        .frame(height: Self.rowHeight)
+        .frame(minHeight: Self.rowHeight)
         .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Color.settingsAccent.opacity(tint))
             .padding(.horizontal, 8).padding(.vertical, 4))
         .contentShape(Rectangle()) }
