@@ -74,7 +74,7 @@ final class FocusRingLayer: CALayer {
 
 final class SidebarControlGlass {
     var background: NSView?
-    func show(in view: NSView, opacity: CGFloat, dark: Bool, cornerRadius: CGFloat) {}
+    func show(in view: NSView, opacity: CGFloat, dark: Bool, cornerRadius: CGFloat, regular: Bool = false) {}
     func fit(to rect: CGRect) {}
     func remove() {}
 }

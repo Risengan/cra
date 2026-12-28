@@ -2709,7 +2709,9 @@ final class FavoriteTileView: NSView, ArcTooltipTarget, NSDraggingSource {
     fileprivate func refreshGlassPreparation() {
         let oldOpacity = glassStyle?.opacity
         refreshGlass()
-        if model?.selected == true, oldOpacity != glassStyle?.opacity || model?.monochromeGlass == true { refresh() }
+        // Clear glass replaces the resting fill and shadow on every tile, including restored favorites.
+        guard let model, model.selected || model.clearGlass else { return }
+        if oldOpacity != glassStyle?.opacity || model.monochromeGlass { refresh() }
     }
 
     private struct GlassStyle: Equatable {
@@ -2717,6 +2719,7 @@ final class FavoriteTileView: NSView, ArcTooltipTarget, NSDraggingSource {
         var dark: Bool
         var tint: String?
         var customColor: Bool
+        var regular = false
         /// Clear glass: the state the pointer and the selection put the tile in.
         var clearState: ClearGlass.State? = nil
     }
@@ -2740,11 +2743,12 @@ final class FavoriteTileView: NSView, ArcTooltipTarget, NSDraggingSource {
             return
         }
         let tint = m.monochromeGlass ? nil : (m.tileColor ?? (m.openCell == nil ? nil : m.colorCell?.rimColor))
-        let style = GlassStyle(opacity: opacity, dark: tileIsDark, tint: tint, customColor: m.tileColor != nil)
+        let style = GlassStyle(opacity: opacity, dark: tileIsDark, tint: tint, customColor: m.tileColor != nil, regular: m.selected)
         guard style != glassStyle else { return }
         glassStyle = style
         glassBackground.show(in: self, opacity: opacity, dark: style.dark,
-                             tint: tint.map { NSColor(hex: $0).withAlphaComponent(style.customColor ? 0.65 : 0.20) })
+                             tint: tint.map { NSColor(hex: $0).withAlphaComponent(style.customColor ? 0.65 : 0.20) },
+                             regular: style.regular)
     }
 
     /// Share the tile's effective tone with its note overlay.
@@ -2783,8 +2787,11 @@ final class FavoriteTileView: NSView, ArcTooltipTarget, NSDraggingSource {
         func fill(_ palette: SpacePalette) -> NSColor {
             // Clear glass: no fill under the glass; a hovered tile that isn't open takes a wash over it.
             if model.clearGlass, glassStyle != nil {
-                return model.selected || !hovering ? NSColor(ClearGlass.tileRest(dark: palette.isDark))
-                    : NSColor(ClearGlass.tileHover(dark: palette.isDark))
+                return NSColor(ClearGlass.tileFill(dark: palette.isDark, hovered: hovering && !model.selected))
+            }
+            // Resting favorites already have a fill. Keep the selection just above them.
+            if glassStyle?.regular == true {
+                return NSColor.white.withAlphaComponent(palette.isDark ? 0.14 : 0.55)
             }
             if usesMonochromeGlass { return NSColor(palette.selectedFill) }
             guard model.selected else { return NSColor(hovering ? palette.pillHoverFill : palette.pillFill) }
@@ -2859,11 +2866,8 @@ final class FavoriteTileView: NSView, ArcTooltipTarget, NSDraggingSource {
         rim.zPosition = glassOpacity == nil ? 5 : SidebarControlGlass.outlineZ
         updateInnerRim(glassOpacity: glassOpacity)
         updateClearSelection(art, on: clear && m.selected, ring: !agentRim, dark: dark)
-        // Arc's soft shadow under the open tile (#1237), down whichever way the layer is flipped; under clear glass the
-        // glass's own tight shadow under every tile.
-        let shadow: FavoriteTileShadow? = clear
-            ? ClearGlass.controlShadows(dark: dark).first.map { FavoriteTileShadow(opacity: $0.alpha, radius: $0.radius, offsetDown: $0.drop) }
-            : FavoriteTileShadow.arc(selected: m.selected)
+        // Clear glass draws its own edge.
+        let shadow = clear ? nil : FavoriteTileShadow.arc(selected: m.selected)
         shadowCaster.isHidden = shadow == nil
         shadowCaster.shadowOpacity = Float(shadow?.opacity ?? 0)
         shadowCaster.shadowRadius = shadow?.radius ?? 0

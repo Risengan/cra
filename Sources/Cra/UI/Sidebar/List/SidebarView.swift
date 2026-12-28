@@ -2051,11 +2051,12 @@ final class SidebarURLPill: NSView, NSTextFieldDelegate {
             glassBackground.show(in: self, opacity: glassOpacity, dark: colors.isDark, tint: NSColor(tint))
             return
         }
-        SidebarHoverFade.fill((highlighted ? colors.pillHoverFill : colors.pillFill).cgColor, on: layer, fade: fade)
         if let glassOpacity, !glassOnlyWhenEditing || field != nil {
-            glassBackground.show(in: self, opacity: glassOpacity, dark: colors.isDark)
+            SidebarHoverFade.fill(NSColor.clear.cgColor, on: layer)
+            glassBackground.show(in: self, opacity: glassOpacity, dark: colors.isDark, regular: true)
         } else {
             glassBackground.remove()
+            SidebarHoverFade.fill((highlighted ? colors.pillHoverFill : colors.pillFill).cgColor, on: layer, fade: fade)
         }
     }
 

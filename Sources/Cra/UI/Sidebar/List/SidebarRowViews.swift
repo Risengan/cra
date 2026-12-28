@@ -1639,9 +1639,10 @@ class SidebarRowView: NSView {
         }
         let glass = selectionGlass ?? list.takeSelectionGlass()
         selectionGlass = glass
-        // The ordinary selection fill sits underneath the glass, with regional hover and text above it.
+        // The glass marks the selection. Keep the regional hover and text above it.
+        fillLayer.backgroundColor = NSColor.clear.cgColor
         fillLayer.zPosition = -1
-        glass.show(in: self, opacity: opacity, dark: colors.isDark, cornerRadius: fillCorner)
+        glass.show(in: self, opacity: opacity, dark: colors.isDark, cornerRadius: fillCorner, regular: true)
         glass.fit(to: fillRect)
     }
 

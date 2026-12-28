@@ -15,9 +15,9 @@ cra://debug?favoriteFills=zero
 expect-log Cra favorite fills zero: tile1 #FFFFFF 0\.51$
 cra://debug?sidebarGlassOpacity=35
 until-log cra://debug?sidebarControlMaterials=subtle subtle: (favorite=glass@35 address=glass@35 supported=true|favorite=flat address=flat supported=false)
-# The glass sits over the normal fill even between the endpoints.
+# Tinted keeps the open favorite distinct from its neighbours, even below full opacity.
 cra://debug?favoriteFills=subtle
-expect-log Cra favorite fills subtle: tile1 #FFFFFF 0\.51$
+expect-log Cra favorite fills subtle: tile1 #FFFFFF 0\.(14|51)$
 cra://debug?urlFieldEdit=click
 expect-log url field click: editing http://127\.0\.0\.1:.* command bar closed
 cra://debug?urlFieldEdit=escape:${PAGE}
@@ -31,17 +31,17 @@ cra://debug?reduceTransparency=off
 until-log cra://debug?sidebarControlMaterials=restored restored: (favorite=glass@35 address=glass@35 supported=true|favorite=flat address=flat supported=false)
 # Selecting a Today tab moves the native material to its row.
 cra://open?url=${PAGE}?n=first
-until-log cra://debug?sidebarControlMaterials=first&row=n=first first: (tab=glass@35 fill=selected .*supported=true|tab=flat fill=selected .*supported=false)
+until-log cra://debug?sidebarControlMaterials=first&row=n=first first: (tab=glass@35 fill=clear .*supported=true|tab=flat fill=selected .*supported=false)
 cra://action/pinTab
-until-log cra://debug?sidebarControlMaterials=pinned&row=n=first pinned: (tab=glass@35 fill=selected .*supported=true|tab=flat fill=selected .*supported=false)
+until-log cra://debug?sidebarControlMaterials=pinned&row=n=first pinned: (tab=glass@35 fill=clear .*supported=true|tab=flat fill=selected .*supported=false)
 cra://open?url=${PAGE}?n=second
-until-log cra://debug?sidebarControlMaterials=second&row=n=second second: (tab=glass@35 fill=selected .*supported=true|tab=flat fill=selected .*supported=false)
+until-log cra://debug?sidebarControlMaterials=second&row=n=second second: (tab=glass@35 fill=clear .*supported=true|tab=flat fill=selected .*supported=false)
 until-log cra://debug?sidebarControlMaterials=previous&row=n=first previous: tab=flat fill=(clear|hover)
 # The sidebar host moves into a separate panel when revealed at the window edge.
 cra://debug?translucentSidebar=on
 cra://action/toggleSidebar
 cra://debug?floatingSidebar=hold
-until-log cra://debug?sidebarControlMaterials=floating-row&row=n=second floating-row: (tab=glass@35 fill=selected .*panel=floating supported=true|tab=flat fill=selected .*panel=floating supported=false)
+until-log cra://debug?sidebarControlMaterials=floating-row&row=n=second floating-row: (tab=glass@35 fill=clear .*panel=floating supported=true|tab=flat fill=selected .*panel=floating supported=false)
 until-log cra://debug?sidebarControlMaterials=floating-controls floating-controls: (favorite=glass@35 address=glass@35 supported=true|favorite=flat address=flat supported=false)
 cra://debug?floatingSidebar=release
 cra://debug?floatingSidebar=0
@@ -50,7 +50,7 @@ until-log cra://debug?sidebarControlMaterials=redocked&row=n=second redocked: .*
 cra://debug?sidebarGlassOpacity=0
 until-log cra://debug?sidebarControlMaterials=zero-tab&row=n=second zero-tab: tab=flat fill=selected
 cra://debug?sidebarGlassOpacity=100
-until-log cra://debug?sidebarControlMaterials=full-tab&row=n=second full-tab: (tab=glass@100 fill=selected .*supported=true|tab=flat fill=selected .*supported=false)
+until-log cra://debug?sidebarControlMaterials=full-tab&row=n=second full-tab: (tab=glass@100 fill=clear .*supported=true|tab=flat fill=selected .*supported=false)
 cra://debug?reduceTransparency=on
 until-log cra://debug?sidebarControlMaterials=reduced-tab&row=n=second reduced-tab: tab=flat fill=selected
 cra://debug?reduceTransparency=off
@@ -67,7 +67,7 @@ until-log cra://debug?sidebarControlMaterials=floating-split floating-split: .* 
 # Reuse the selection material across a split and a single row at a new slider setting.
 cra://debug?sidebarGlassOpacity=65
 cra://debug?selectTab=n=first
-until-log cra://debug?sidebarControlMaterials=single-again&row=n=first single-again: (tab=glass@65 fill=selected .*supported=true|tab=flat fill=selected .*supported=false)
+until-log cra://debug?sidebarControlMaterials=single-again&row=n=first single-again: (tab=glass@65 fill=clear .*supported=true|tab=flat fill=selected .*supported=false)
 until-log cra://debug?sidebarControlMaterials=unselected-split unselected-split: .* split=flat
 cra://debug?selectTab=n=split
 until-log cra://debug?sidebarControlMaterials=split-again split-again: .* (supported=true split=glass@65|supported=false split=flat)

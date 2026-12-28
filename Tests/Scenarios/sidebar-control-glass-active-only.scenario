@@ -15,8 +15,8 @@ cra://action/favoriteTab
 cra://open?url=${PAGE}?n=two
 cra://action/favoriteTab
 until-log cra://debug?sidebarControlMaterials=favorite&tiles=1 favorite: (glass tiles=1/2 supported=true rims=0|glass tiles=0/2 supported=false rims=1)
-# The open Favorite uses the dark space's selected-tab fill; older systems keep the usual flat Favorite.
-until-log cra://debug?favoriteFills=mono Cra favorite fills mono: tile[0-9]+ #FFFFFF 0\.(13|51)$
+# The open Favorite keeps a small lift over its neighbours, even with a monochrome tint.
+until-log cra://debug?favoriteFills=mono Cra favorite fills mono: tile[0-9]+ #FFFFFF 0\.(14|51)$
 until-log cra://debug?sidebarControlMaterials=resting resting: favorite=.* address=flat
 # The New Tab placeholder takes the selection until the command bar closes.
 cra://action/newTab
@@ -38,7 +38,7 @@ until-log cra://debug?sidebarControlMaterials=editing editing: favorite=.* (addr
 cra://debug?urlFieldEdit=escape:${PAGE}
 until-log cra://debug?sidebarControlMaterials=ended ended: favorite=.* address=flat
 cra://open?url=${PAGE}?n=single
-until-log cra://debug?sidebarControlMaterials=single&row=n=single single: (tab=glass@65 fill=selected .*supported=true|tab=flat fill=selected .*supported=false)
+until-log cra://debug?sidebarControlMaterials=single&row=n=single single: (tab=glass@65 fill=clear .*supported=true|tab=flat fill=selected .*supported=false)
 until-log cra://debug?sidebarControlMaterials=no-favorite&tiles=1 no-favorite: glass tiles=0/2
 cra://action/addSplitView
 cra://navigate?url=${PAGE}?n=split

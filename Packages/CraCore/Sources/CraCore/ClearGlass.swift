@@ -177,15 +177,11 @@ public enum ClearGlass {
         return ArcThemeData.Color(RGB(lift(c.r), lift(c.g), lift(c.b)), min(1, chroma * 1.5))
     }
 
-    /// A favorite's own fill over its glass at rest (the open one's too): white at 10 % over a dark space, black at 5 %
-    /// over a light one.
-    public static func tileRest(dark: Bool) -> ArcThemeData.Color {
-        dark ? ArcThemeData.Color(RGB(1, 1, 1), 0.10) : ArcThemeData.Color(RGB(0, 0, 0), 0.05)
+    /// The tile rests on the glass alone. Only an unopened favorite under the pointer gets a wash.
+    public static func tileFill(dark: Bool, hovered: Bool) -> ArcThemeData.Color {
+        guard hovered else { return ArcThemeData.Color(RGB(0, 0, 0), 0) }
+        return ArcThemeData.Color(RGB(1, 1, 1), dark ? 0.16 : 0.55)
     }
-
-    /// A hovered favorite's wash over its glass (the open one takes none): white at 16 % over a dark space, 55 % over
-    /// a light one.
-    public static func tileHover(dark: Bool) -> ArcThemeData.Color { ArcThemeData.Color(RGB(1, 1, 1), dark ? 0.16 : 0.55) }
 
     /// The wash layer's own opacity.
     public static func washOpacity(dark: Bool) -> Double { dark ? 0.35 : 0.30 }
